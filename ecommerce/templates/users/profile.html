@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}My Profile - ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-section {
+        padding: 100px 0 50px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+    
+    .profile-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+        position: relative;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 5px solid rgba(255, 255, 255, 0.3);
+        object-fit: cover;
+        margin: 0 auto 1rem;
+    }
+    
+    .avatar-upload {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .avatar-upload-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-secondary);
+        border: none;
+        border-radius: 50%;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s var(--ease-out);
+    }
+    
+    .avatar-upload-btn:hover {
+        transform: scale(1.1);
+    }
+    
+    .profile-body {
+        padding: 2rem;
+    }
+    
+    .nav-pills-custom .nav-link {
+        border-radius: 10px;
+        margin-bottom: 0.5rem;
+        padding: 12px 20px;
+        color: var(--secondary-color);
+        transition: all 0.3s var(--ease-out);
+    }
+    
+    .nav-pills-custom .nav-link.active {
+        background: var(--gradient-primary);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .nav-pills-custom .nav-link i {
+        width: 20px;
+        margin-right: 10px;
+    }
+    
+    .stats-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s var(--ease-out);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .stats-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .recent-activity {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .form-control {
+        border-radius: 12px;
+        padding: 12px 15px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s var(--ease-out);
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .save-btn {
+        background: var(--gradient-primary);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 30px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s var(--ease-out);
+    }
+    
+    .save-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .tab-pane {
+        animation: fadeIn 0.5s var(--ease-out);
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @media (max-width: 768px) {
+        .profile-section {
+            padding: 80px 0 30px;
+        }
+        
+        .nav-pills-custom {
+            margin-bottom: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="profile-section">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-lg-3">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="avatar-upload">
+                            {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="profile-avatar">
+                            {% else %}
+                                <div class="profile-avatar bg-white text-primary d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-user fa-3x"></i>
+                                </div>
+                            {% endif %}
+                            <button class="avatar-upload-btn" onclick="document.getElementById('id_profile_picture').click()">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </div>
+                        <h4 class="mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                        <p class="mb-0 opacity-90">{{ user.email }}</p>
+                    </div>
+                    
+                    <div class="profile-body">
+                        <nav class="nav nav-pills flex-column nav-pills-custom">
+                            <a class="nav-link active" data-bs-toggle="pill" href="#profile">
+                                <i class="fas fa-user"></i>Profile Info
+                            </a>
+                            <a class="nav-link" data-bs-toggle="pill" href="#orders">
+                                <i class="fas fa-shopping-bag"></i>My Orders
+                            </a>
+                            <a class="nav-link" data-bs-toggle="pill" href="#address">
+                                <i class="fas fa-map-marker-alt"></i>Addresses
+                            </a>
+                            <a class="nav-link" data-bs-toggle="pill" href="#security">
+                                <i class="fas fa-shield-alt"></i>Security
+                            </a>
+                            <a class="nav-link" data-bs-toggle="pill" href="#wishlist">
+                                <i class="fas fa-heart"></i>Wishlist
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="row g-3 mt-3">
+                    <div class="col-6">
+                        <div class="stats-card">
+                            <div class="stats-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="stats-number">12</div>
+                            <div class="stats-label">Orders</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stats-card">
+                            <div class="stats-icon">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <div class="stats-number">8</div>
+                            <div class="stats-label">Wishlist</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <div class="profile-card">
+                    <div class="profile-body">
+                        <div class="tab-content">
+                            <!-- Profile Info Tab -->
+                            <div class="tab-pane fade show active" id="profile">
+                                <h4 class="mb-4">Profile Information</h4>
+                                <form method="post" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                {{ form.first_name|as_crispy_field }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                {{ form.last_name|as_crispy_field }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                {{ form.email|as_crispy_field }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                {{ form.phone_number|as_crispy_field }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        {{ form.address|as_crispy_field }}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Profile Picture</label>
+                                        {{ form.profile_picture }}
+                                        {% if form.profile_picture.errors %}
+                                            <div class="text-danger">{{ form.profile_picture.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <button type="submit" class="save-btn">
+                                        <i class="fas fa-save me-2"></i>Save Changes
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- Orders Tab -->
+                            <div class="tab-pane fade" id="orders">
+                                <h4 class="mb-4">Order History</h4>
+                                <div class="text-center py-5">
+                                    <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No orders yet</h5>
+                                    <p class="text-muted">Start shopping to see your orders here</p>
+                                    <a href="{% url 'products:product_list' %}" class="btn btn-primary-custom">
+                                        Start Shopping
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <!-- Address Tab -->
+                            <div class="tab-pane fade" id="address">
+                                <h4 class="mb-4">Saved Addresses</h4>
+                                <div class="text-center py-5">
+                                    <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No addresses saved</h5>
+                                    <p class="text-muted">Add your delivery addresses for faster checkout</p>
+                                    <button class="btn btn-primary-custom">
+                                        <i class="fas fa-plus me-2"></i>Add Address
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Security Tab -->
+                            <div class="tab-pane fade" id="security">
+                                <h4 class="mb-4">Security Settings</h4>
+                                <div class="mb-4">
+                                    <h6>Change Password</h6>
+                                    <a href="{% url 'users:password_reset' %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-key me-2"></i>Change Password
+                                    </a>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <h6>Two-Factor Authentication</h6>
+                                    <p class="text-muted">Add an extra layer of security to your account</p>
+                                    <button class="btn btn-outline-primary">
+                                        <i class="fas fa-mobile-alt me-2"></i>Enable 2FA
+                                    </button>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <h6>Login Activity</h6>
+                                    <p class="text-muted">Recent account activity</p>
+                                    <div class="recent-activity">
+                                        <div class="activity-item">
+                                            <div class="activity-icon">
+                                                <i class="fas fa-desktop"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">Chrome on Windows</h6>
+                                                <p class="text-muted mb-0">Just now • Your current session</p>
+                                            </div>
+                                        </div>
+                                        <div class="activity-item">
+                                            <div class="activity-icon">
+                                                <i class="fas fa-mobile-alt"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">Safari on iPhone</h6>
+                                                <p class="text-muted mb-0">2 hours ago • New York, US</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Wishlist Tab -->
+                            <div class="tab-pane fade" id="wishlist">
+                                <h4 class="mb-4">My Wishlist</h4>
+                                <div class="text-center py-5">
+                                    <i class="fas fa-heart fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Your wishlist is empty</h5>
+                                    <p class="text-muted">Save items you love for later</p>
+                                    <a href="{% url 'products:product_list' %}" class="btn btn-primary-custom">
+                                        <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle profile picture preview
+        const profilePictureInput = document.getElementById('id_profile_picture');
+        const profileAvatar = document.querySelector('.profile-avatar');
+        
+        if (profilePictureInput) {
+            profilePictureInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        if (profileAvatar.tagName === 'IMG') {
+                            profileAvatar.src = e.target.result;
+                        } else {
+                            // Replace div with img
+                            const newAvatar = document.createElement('img');
+                            newAvatar.src = e.target.result;
+                            newAvatar.alt = 'Profile Avatar';
+                            newAvatar.className = 'profile-avatar';
+                            profileAvatar.parentNode.replaceChild(newAvatar, profileAvatar);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+        
+        // Add animation to form elements
+        const formInputs = document.querySelectorAll('.form-control');
+        formInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('animate__animated', 'animate__pulse');
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('animate__animated', 'animate__pulse');
+            });
+        });
+        
+        // Add loading state to save button
+        const saveBtn = document.querySelector('.save-btn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function() {
+                this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+                this.disabled = true;
+            });
+        }
+    });
+</script>
+{% endblock %}

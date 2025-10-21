@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Checkout - ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-section {
+        padding: 100px 0 50px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+    
+    .checkout-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .checkout-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .order-summary {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 1.5rem;
+    }
+    
+    .order-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .item-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 1rem;
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .summary-total {
+        background: white;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .payment-methods {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .payment-method {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease-out;
+    }
+    
+    .payment-method:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+    
+    .payment-method.selected {
+        border-color: var(--primary-color);
+        background: #f0f9ff;
+    }
+    
+    .btn-place-order {
+        background: var(--gradient-primary);
+        border: none;
+        border-radius: 12px;
+        padding: 15px 30px;
+        font-weight: 600;
+        color: white;
+        width: 100%;
+        font-size: 1.1rem;
+        transition: all 0.3s ease-out;
+    }
+    
+    .btn-place-order:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .empty-cart-message {
+        text-align: center;
+        padding: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+        .checkout-section {
+            padding: 80px 0 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="checkout-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="checkout-header">
+                    <h2 class="mb-2">Checkout</h2>
+                    <p class="mb-0">Complete your order securely</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Order Form -->
+            <div class="col-lg-8">
+                <div class="checkout-card">
+                    <div class="p-4">
+                        <h4 class="mb-4">Shipping Information</h4>
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form.shipping_address|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Billing Address</label>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" name="billing_option" 
+                                                   id="same_address" value="same" checked>
+                                            <label class="form-check-label" for="same_address">
+                                                Same as shipping address
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="billing_option" 
+                                                   id="different_address" value="different">
+                                            <label class="form-check-label" for="different_address">
+                                                Different billing address
+                                            </label>
+                                        </div>
+                                        <div id="billing_address_field" style="display: none; margin-top: 1rem;">
+                                            {{ form.billing_address|as_crispy_field }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form.payment_method|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.notes|as_crispy_field }}
+                            </div>
+
+                            <!-- Place Order Button inside form -->
+                            {% if cart and cart.items.all %}
+                            <button type="submit" class="btn-place-order">
+                                <i class="fas fa-lock me-2"></i>Place Order
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn-place-order" disabled>
+                                <i class="fas fa-shopping-cart me-2"></i>Add Items to Cart First
+                            </button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="checkout-card">
+                    <div class="p-4">
+                        <h4 class="mb-4">Order Summary</h4>
+                        
+                        <div class="order-summary">
+                            {% if cart and cart.items.all %}
+                                {% for item in cart.items.all %}
+                                <div class="order-item">
+                                    <img src="https://via.placeholder.com/60x60/3B82F6/FFFFFF?text=P" 
+                                         alt="{{ item.product.name }}" class="item-image">
+                                    <div class="item-details">
+                                        <h6 class="mb-1">{{ item.product.name }}</h6>
+                                        <p class="text-muted mb-0">Qty: {{ item.quantity }}</p>
+                                    </div>
+                                    <div class="item-price">
+                                        <strong>${{ item.total_price }}</strong>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                
+                                <div class="summary-total">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <span>${{ cart.total_price }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Shipping:</span>
+                                        <span>
+                                            {% if cart.total_price > 50 %}
+                                                FREE
+                                            {% else %}
+                                                $5.00
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Tax:</span>
+                                        <span>${{ cart.total_price|floatformat:2 }}</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <strong>Total:</strong>
+                                        <strong>
+                                            ${{ cart.total_price|add:cart.total_price|floatformat:2 }}
+                                        </strong>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="empty-cart-message">
+                                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Your cart is empty</h5>
+                                    <p class="text-muted mb-3">Add some products to continue</p>
+                                    <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                                        <i class="fas fa-shopping-bag me-2"></i>Continue Shopping
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Payment Methods -->
+                        {% if cart and cart.items.all %}
+                        <div class="payment-methods mt-4">
+                            <div class="payment-method selected" data-method="credit_card">
+                                <i class="fas fa-credit-card fa-2x mb-2 text-primary"></i>
+                                <div>Credit Card</div>
+                            </div>
+                            <div class="payment-method" data-method="paypal">
+                                <i class="fab fa-paypal fa-2x mb-2 text-primary"></i>
+                                <div>PayPal</div>
+                            </div>
+                            <div class="payment-method" data-method="cod">
+                                <i class="fas fa-money-bill-wave fa-2x mb-2 text-primary"></i>
+                                <div>Cash on Delivery</div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Security Badges -->
+                        <div class="text-center mt-4">
+                            <div class="row">
+                                <div class="col-4">
+                                    <i class="fas fa-shield-alt fa-lg text-muted"></i>
+                                    <div class="small mt-1">Secure</div>
+                                </div>
+                                <div class="col-4">
+                                    <i class="fas fa-lock fa-lg text-muted"></i>
+                                    <div class="small mt-1">SSL</div>
+                                </div>
+                                <div class="col-4">
+                                    <i class="fas fa-shield-heart fa-lg text-muted"></i>
+                                    <div class="small mt-1">Guarantee</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Billing address toggle
+        const sameAddressRadio = document.getElementById('same_address');
+        const differentAddressRadio = document.getElementById('different_address');
+        const billingAddressField = document.getElementById('billing_address_field');
+        
+        if (sameAddressRadio && differentAddressRadio && billingAddressField) {
+            sameAddressRadio.addEventListener('change', function() {
+                billingAddressField.style.display = 'none';
+            });
+            
+            differentAddressRadio.addEventListener('change', function() {
+                billingAddressField.style.display = 'block';
+            });
+        }
+        
+        // Payment method selection
+        const paymentMethods = document.querySelectorAll('.payment-method');
+        paymentMethods.forEach(method => {
+            method.addEventListener('click', function() {
+                paymentMethods.forEach(m => m.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                // Update hidden payment method field
+                const paymentMethod = this.dataset.method;
+                const paymentMethodField = document.querySelector('#id_payment_method');
+                if (paymentMethodField) {
+                    paymentMethodField.value = paymentMethod;
+                }
+            });
+        });
+        
+        // Form submission loading state
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if (submitBtn && !submitBtn.disabled) {
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+                    submitBtn.disabled = true;
+                }
+            });
+        }
+        
+        // Auto-select first payment method
+        const firstPaymentMethod = document.querySelector('.payment-method');
+        if (firstPaymentMethod) {
+            const paymentMethod = firstPaymentMethod.dataset.method;
+            const paymentMethodField = document.querySelector('#id_payment_method');
+            if (paymentMethodField && !paymentMethodField.value) {
+                paymentMethodField.value = paymentMethod;
+            }
+        }
+    });
+</script>
+{% endblock %}

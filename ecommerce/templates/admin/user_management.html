@@ -1,0 +1,106 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+<div class="admin-users">
+    <div class="page-header">
+        <h2>User Management</h2>
+        <input type="text" placeholder="Search users..." id="searchUsers">
+    </div>
+
+    <div class="users-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <div class="user-info">
+                            {% if user.profile_picture %}
+                            <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}">
+                            {% endif %}
+                            {{ user.username }}
+                        </div>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone_number|default:"-" }}</td>
+                    <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                        {% if user.is_active %}
+                        <span class="status-active">Active</span>
+                        {% else %}
+                        <span class="status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn-edit" onclick="editUser({{ user.id }})">Edit</button>
+                        <button class="btn-deactivate" onclick="toggleUser({{ user.id }})">
+                            {% if user.is_active %}Deactivate{% else %}Activate{% endif %}
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-info img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.status-active { color: #10b981; }
+.status-inactive { color: #ef4444; }
+
+.btn-deactivate {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #f59e0b;
+    color: white;
+}
+</style>
+
+<script>
+function editUser(userId) {
+    window.location.href = `/admin/users/user/${userId}/change/`;
+}
+
+function toggleUser(userId) {
+    // Toggle user active status
+    console.log('Toggle user:', userId);
+}
+
+// Search functionality
+document.getElementById('searchUsers').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('.users-table tbody tr');
+    
+    rows.forEach(row => {
+        const username = row.querySelector('.user-info').textContent.toLowerCase();
+        const email = row.cells[1].textContent.toLowerCase();
+        const show = username.includes(searchTerm) || email.includes(searchTerm);
+        row.style.display = show ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

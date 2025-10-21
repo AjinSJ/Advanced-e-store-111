@@ -1,0 +1,767 @@
+<!-- templates/checkout/checkout.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - ShopNest{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-page {
+        padding: 2rem 0;
+        min-height: 80vh;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .checkout-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .checkout-steps {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+
+    .checkout-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        max-width: 200px;
+    }
+
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+        border: 3px solid transparent;
+    }
+
+    .step-circle.active {
+        background: #667eea;
+        color: white;
+        border-color: #764ba2;
+        animation: pulse 2s infinite;
+    }
+
+    .step-circle.completed {
+        background: #28a745;
+        color: white;
+    }
+
+    .step-label {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .step-label.active {
+        color: #667eea;
+        font-weight: 600;
+    }
+
+    .checkout-steps::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #e9ecef;
+        z-index: 1;
+    }
+
+    .checkout-form-section {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .checkout-form-section.active {
+        border-color: #667eea;
+        transform: translateY(-5px);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f8f9fa;
+    }
+
+    .section-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin-right: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .payment-methods {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .payment-method {
+        border: 2px solid #e9ecef;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .payment-method:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+    }
+
+    .payment-method.selected {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .payment-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .order-summary {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 100px;
+    }
+
+    .order-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .order-item-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        object-fit: cover;
+        margin-right: 1rem;
+    }
+
+    .order-item-details {
+        flex: 1;
+    }
+
+    .security-badge {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 1rem;
+        border-radius: 15px;
+        text-align: center;
+        margin-top: 2rem;
+    }
+
+    .checkout-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1.2rem 2rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .checkout-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .checkout-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .checkout-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .checkout-btn:hover::before {
+        left: 100%;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .floating-label {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        transition: all 0.3s ease;
+        pointer-events: none;
+        background: white;
+        padding: 0 5px;
+    }
+
+    .form-control:focus + .floating-label,
+    .form-control:not(:placeholder-shown) + .floating-label {
+        top: 0;
+        font-size: 0.8rem;
+        color: #667eea;
+        font-weight: 500;
+    }
+
+    .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(102, 126, 234, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0); }
+    }
+
+    .checkout-loading {
+        display: none;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="container checkout-container">
+        <!-- Checkout Steps -->
+        <div class="checkout-steps">
+            <div class="checkout-step">
+                <div class="step-circle active">1</div>
+                <div class="step-label active">Shipping</div>
+            </div>
+            <div class="checkout-step">
+                <div class="step-circle">2</div>
+                <div class="step-label">Payment</div>
+            </div>
+            <div class="checkout-step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Checkout Form -->
+            <div class="col-lg-8">
+                <form id="checkoutForm">
+                    <!-- Shipping Information -->
+                    <div class="checkout-form-section active" id="shippingSection">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-shipping-fast"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-1">Shipping Information</h4>
+                                <p class="text-muted mb-0">Enter your delivery details</p>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="firstName" required>
+                                    <label class="floating-label">First Name</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="lastName" required>
+                                    <label class="floating-label">Last Name</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="email" class="form-control" id="email" required>
+                            <label class="floating-label">Email Address</label>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="phone" required>
+                            <label class="floating-label">Phone Number</label>
+                        </div>
+
+                        <div class="form-group">
+                            <textarea class="form-control" id="shippingAddress" rows="3" required></textarea>
+                            <label class="floating-label">Shipping Address</label>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="city" required>
+                                    <label class="floating-label">City</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="zipCode" required>
+                                    <label class="floating-label">ZIP Code</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="sameBilling">
+                            <label class="form-check-label" for="sameBilling">
+                                Billing address same as shipping
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information -->
+                    <div class="checkout-form-section" id="paymentSection">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-1">Payment Method</h4>
+                                <p class="text-muted mb-0">Choose your payment option</p>
+                            </div>
+                        </div>
+
+                        <div class="payment-methods">
+                            <div class="payment-method" data-method="credit_card">
+                                <div class="payment-icon">
+                                    <i class="fab fa-cc-visa"></i>
+                                </div>
+                                <div class="payment-name">Credit Card</div>
+                            </div>
+                            <div class="payment-method" data-method="paypal">
+                                <div class="payment-icon">
+                                    <i class="fab fa-cc-paypal"></i>
+                                </div>
+                                <div class="payment-name">PayPal</div>
+                            </div>
+                            <div class="payment-method" data-method="apple_pay">
+                                <div class="payment-icon">
+                                    <i class="fab fa-cc-apple-pay"></i>
+                                </div>
+                                <div class="payment-name">Apple Pay</div>
+                            </div>
+                            <div class="payment-method" data-method="google_pay">
+                                <div class="payment-icon">
+                                    <i class="fab fa-google-pay"></i>
+                                </div>
+                                <div class="payment-name">Google Pay</div>
+                            </div>
+                        </div>
+
+                        <!-- Credit Card Form -->
+                        <div id="creditCardForm" style="display: none;">
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456">
+                                <label class="floating-label">Card Number</label>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" id="expiryDate" placeholder="MM/YY">
+                                        <label class="floating-label">Expiry Date</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" id="cvv" placeholder="123">
+                                        <label class="floating-label">CVV</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="cardName" placeholder="John Doe">
+                                <label class="floating-label">Name on Card</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Checkout Loading -->
+                    <div class="checkout-loading" id="checkoutLoading">
+                        <div class="loading-spinner"></div>
+                        <h5>Processing Your Order</h5>
+                        <p class="text-muted">Please wait while we confirm your payment...</p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="order-summary">
+                    <h4 class="mb-4">Order Summary</h4>
+                    
+                    <div class="order-items">
+                        {% for item in cart_items %}
+                        <div class="order-item">
+                            <img src="{{ item.product.image.url }}" 
+                                 alt="{{ item.product.name }}"
+                                 class="order-item-image">
+                            <div class="order-item-details">
+                                <h6 class="mb-1">{{ item.product.name }}</h6>
+                                <p class="text-muted mb-1">Qty: {{ item.quantity }}</p>
+                                <p class="fw-bold mb-0">${{ item.total_price }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="order-totals mt-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span>${{ subtotal }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping:</span>
+                            <span>
+                                {% if shipping == 0 %}
+                                <span class="text-success">FREE</span>
+                                {% else %}
+                                ${{ shipping }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax:</span>
+                            <span>${{ tax|floatformat:2 }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Total:</strong>
+                            <strong class="h5 text-primary">${{ total|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="security-badge">
+                        <i class="fas fa-lock fa-2x mb-2"></i>
+                        <h6 class="mb-1">Secure Checkout</h6>
+                        <small class="opacity-75">Your payment information is encrypted</small>
+                    </div>
+
+                    <button class="checkout-btn mt-4" id="placeOrderBtn">
+                        <i class="fas fa-lock me-2"></i>Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+class AdvancedCheckout {
+    constructor() {
+        this.currentStep = 1;
+        this.paymentMethod = null;
+        this.initEventListeners();
+        this.updateStepProgress();
+    }
+
+    initEventListeners() {
+        // Payment method selection
+        $('.payment-method').click((e) => this.selectPaymentMethod(e));
+        
+        // Place order button
+        $('#placeOrderBtn').click(() => this.placeOrder());
+        
+        // Form validation
+        $('input, textarea').on('input', () => this.validateForm());
+        
+        // Same billing address toggle
+        $('#sameBilling').change(() => this.toggleBillingAddress());
+    }
+
+    selectPaymentMethod(event) {
+        const method = $(event.currentTarget).data('method');
+        
+        // Update UI
+        $('.payment-method').removeClass('selected');
+        $(event.currentTarget).addClass('selected');
+        
+        this.paymentMethod = method;
+        
+        // Show/hide credit card form
+        if (method === 'credit_card') {
+            $('#creditCardForm').slideDown(300);
+        } else {
+            $('#creditCardForm').slideUp(300);
+        }
+        
+        this.validateForm();
+    }
+
+    validateForm() {
+        const shippingValid = this.validateShippingForm();
+        const paymentValid = this.validatePaymentForm();
+        const isFormValid = shippingValid && paymentValid;
+        
+        $('#placeOrderBtn').prop('disabled', !isFormValid);
+        
+        return isFormValid;
+    }
+
+    validateShippingForm() {
+        const requiredFields = ['#firstName', '#lastName', '#email', '#phone', '#shippingAddress', '#city', '#zipCode'];
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            const value = $(field).val().trim();
+            if (!value) {
+                isValid = false;
+            }
+        });
+        
+        return isValid;
+    }
+
+    validatePaymentForm() {
+        if (!this.paymentMethod) return false;
+        
+        if (this.paymentMethod === 'credit_card') {
+            const cardFields = ['#cardNumber', '#expiryDate', '#cvv', '#cardName'];
+            let isValid = true;
+            
+            cardFields.forEach(field => {
+                const value = $(field).val().trim();
+                if (!value) {
+                    isValid = false;
+                }
+            });
+            
+            return isValid;
+        }
+        
+        return true;
+    }
+
+    toggleBillingAddress() {
+        const isSame = $('#sameBilling').is(':checked');
+        // Implement billing address fields toggle
+    }
+
+    async placeOrder() {
+        if (!this.validateForm()) return;
+        
+        const btn = $('#placeOrderBtn');
+        const originalText = btn.html();
+        
+        // Show loading state
+        btn.html('<i class="fas fa-spinner fa-spin me-2"></i>Processing...');
+        btn.prop('disabled', true);
+        $('#checkoutLoading').slideDown(300);
+        
+        try {
+            const formData = this.collectFormData();
+            
+            const response = await $.ajax({
+                url: '{% url "process_checkout" %}',
+                type: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                },
+                data: JSON.stringify(formData)
+            });
+            
+            if (response.success) {
+                this.showSuccessAnimation();
+                
+                setTimeout(() => {
+                    window.location.href = response.redirect_url;
+                }, 2000);
+            } else {
+                this.showError(response.message);
+                this.resetButton(btn, originalText);
+            }
+            
+        } catch (error) {
+            this.showError('An error occurred while processing your order.');
+            this.resetButton(btn, originalText);
+        }
+    }
+
+    collectFormData() {
+        return {
+            shipping_address: $('#shippingAddress').val(),
+            billing_address: $('#sameBilling').is(':checked') ? $('#shippingAddress').val() : $('#billingAddress').val(),
+            payment_method: this.paymentMethod,
+            first_name: $('#firstName').val(),
+            last_name: $('#lastName').val(),
+            email: $('#email').val(),
+            phone: $('#phone').val()
+        };
+    }
+
+    showSuccessAnimation() {
+        // Create success animation
+        const successOverlay = $('<div class="success-overlay"></div>');
+        const successIcon = $('<div class="success-icon"><i class="fas fa-check"></i></div>');
+        
+        $('body').append(successOverlay);
+        successOverlay.append(successIcon);
+        
+        successOverlay.fadeIn(300);
+        successIcon.addClass('animate__animated animate__bounceIn');
+        
+        // Add CSS for success animation
+        this.addSuccessStyles();
+    }
+
+    addSuccessStyles() {
+        const styles = `
+            <style>
+                .success-overlay {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(102, 126, 234, 0.95);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 9999;
+                    display: none;
+                }
+                .success-icon {
+                    width: 100px;
+                    height: 100px;
+                    background: white;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 3rem;
+                    color: #28a745;
+                }
+            </style>
+        `;
+        $('head').append(styles);
+    }
+
+    showError(message) {
+        const errorAlert = $(`
+            <div class="alert alert-danger alert-dismissible fade show position-fixed" 
+                 style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `);
+        
+        $('body').append(errorAlert);
+        
+        setTimeout(() => {
+            errorAlert.alert('close');
+        }, 5000);
+    }
+
+    resetButton(btn, originalText) {
+        btn.html(originalText);
+        btn.prop('disabled', false);
+        $('#checkoutLoading').slideUp(300);
+    }
+
+    updateStepProgress() {
+        // Update step circles based on current step
+        $('.step-circle').each(function(index) {
+            const stepNumber = index + 1;
+            if (stepNumber < this.currentStep) {
+                $(this).addClass('completed').removeClass('active');
+            } else if (stepNumber === this.currentStep) {
+                $(this).addClass('active').removeClass('completed');
+            } else {
+                $(this).removeClass('active completed');
+            }
+        });
+    }
+}
+
+// Initialize checkout functionality
+$(document).ready(() => {
+    new AdvancedCheckout();
+    
+    // Floating label functionality
+    $('.form-control').on('focus', function() {
+        $(this).siblings('.floating-label').addClass('active');
+    }).on('blur', function() {
+        if (!$(this).val()) {
+            $(this).siblings('.floating-label').removeClass('active');
+        }
+    });
+});
+</script>
+{% endblock %}

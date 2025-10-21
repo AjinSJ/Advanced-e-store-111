@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Order #{{ order.order_number }} - ShopEase{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row">
+        <div class="col-12 text-center mb-4">
+            <h2>Track Your Order</h2>
+            <p class="text-muted">Order #{{ order.order_number }}</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <!-- Order Status Timeline -->
+                    <div class="timeline">
+                        {% with status=order.status %}
+                        <div class="timeline-item {% if status != 'pending' %}completed{% endif %}">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Order Placed</h6>
+                                <p class="text-muted mb-0">We've received your order</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if status in 'confirmed,processing,shipped,delivered' %}completed{% endif %}">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Order Confirmed</h6>
+                                <p class="text-muted mb-0">Your order is being processed</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if status in 'shipped,delivered' %}completed{% endif %}">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Shipped</h6>
+                                <p class="text-muted mb-0">Your order is on the way</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if status == 'delivered' %}completed{% endif %}">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Delivered</h6>
+                                <p class="text-muted mb-0">Your order has been delivered</p>
+                            </div>
+                        </div>
+                        {% endwith %}
+                    </div>
+
+                    <!-- Current Status -->
+                    <div class="alert alert-info mt-4">
+                        <h6>Current Status: {{ order.get_status_display }}</h6>
+                        {% if order.tracking_number %}
+                        <p class="mb-0">Tracking Number: <strong>{{ order.tracking_number }}</strong></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 2rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e9ecef;
+    border: 3px solid white;
+}
+
+.timeline-item.completed .timeline-marker {
+    background: var(--success-color);
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -1.8rem;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item.completed:not(:last-child)::after {
+    background: var(--success-color);
+}
+</style>
+{% endblock %}

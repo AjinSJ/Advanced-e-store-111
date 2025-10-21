@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Results - ShopEase{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row">
+        <div class="col-12">
+            <h2>Search Results for "{{ query }}"</h2>
+            <p class="text-muted">Found {{ products.count }} results</p>
+        </div>
+    </div>
+
+    <!-- Search Suggestions -->
+    {% if suggestions %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <h5>Suggestions:</h5>
+            <div class="d-flex flex-wrap gap-2">
+                {% for suggestion in suggestions %}
+                <a href="{% url 'products:product_detail' suggestion.slug %}" 
+                   class="btn btn-outline-primary btn-sm">
+                    {{ suggestion.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Products Grid -->
+    <div class="row">
+        {% for product in products %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            {% include 'products/product_card.html' with product=product %}
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h4>No products found</h4>
+            <p class="text-muted">Try different search terms</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                Browse All Products
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

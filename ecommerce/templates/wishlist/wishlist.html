@@ -1,0 +1,611 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist - ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wishlist-section {
+        padding: 100px 0 50px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+    
+    .wishlist-header {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .wishlist-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+    }
+    
+    .wishlist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+    
+    .wishlist-item {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s var(--ease-out);
+        position: relative;
+    }
+    
+    .wishlist-item:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .wishlist-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-secondary);
+        transform: scaleX(0);
+        transition: transform 0.3s var(--ease-out);
+    }
+    
+    .wishlist-item:hover::before {
+        transform: scaleX(1);
+    }
+    
+    .wishlist-image {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .wishlist-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s var(--ease-out);
+    }
+    
+    .wishlist-item:hover .wishlist-image img {
+        transform: scale(1.1);
+    }
+    
+    .wishlist-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        opacity: 0;
+        transition: all 0.3s var(--ease-out);
+    }
+    
+    .wishlist-item:hover .wishlist-actions {
+        opacity: 1;
+    }
+    
+    .wishlist-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: white;
+        color: var(--secondary-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s var(--ease-out);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .wishlist-btn:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .btn-remove {
+        color: var(--danger-color);
+    }
+    
+    .btn-remove:hover {
+        background: var(--danger-color);
+        color: white;
+    }
+    
+    .btn-cart {
+        color: var(--primary-color);
+    }
+    
+    .btn-cart:hover {
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    .wishlist-info {
+        padding: 1.5rem;
+    }
+    
+    .wishlist-category {
+        font-size: 0.8rem;
+        color: var(--secondary-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .wishlist-name {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--dark-color);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.5rem;
+    }
+    
+    .wishlist-price {
+        font-weight: 700;
+        color: var(--primary-color);
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .wishlist-rating {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .rating-stars {
+        color: var(--warning-color);
+        margin-right: 0.5rem;
+    }
+    
+    .rating-count {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+    }
+    
+    .wishlist-stock {
+        margin-bottom: 1rem;
+    }
+    
+    .stock-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .stock-in {
+        background: #f0fdf4;
+        color: #15803d;
+    }
+    
+    .stock-low {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    
+    .stock-out {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+    
+    .add-to-cart-btn {
+        width: 100%;
+        background: var(--gradient-primary);
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s var(--ease-out);
+    }
+    
+    .add-to-cart-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .add-to-cart-btn:disabled {
+        background: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .empty-wishlist {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        grid-column: 1 / -1;
+    }
+    
+    .empty-wishlist-icon {
+        font-size: 4rem;
+        color: #e2e8f0;
+        margin-bottom: 1rem;
+    }
+    
+    .wishlist-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s var(--ease-out);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--gradient-secondary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        display: none;
+    }
+    
+    @media (max-width: 768px) {
+        .wishlist-section {
+            padding: 80px 0 30px;
+        }
+        
+        .wishlist-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .wishlist-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="wishlist-section">
+    <div class="container">
+        <!-- Wishlist Header -->
+        <div class="wishlist-header">
+            <h1 class="wishlist-title">My Wishlist</h1>
+            <p class="text-muted mb-0">
+                Save items you love for later
+            </p>
+        </div>
+
+        <!-- Wishlist Stats -->
+        <div class="wishlist-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="stat-number">{{ wishlist.items.count }}</div>
+                <div class="stat-label">Saved Items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="stat-number">12</div>
+                <div class="stat-label">Total Views</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-number">3</div>
+                <div class="stat-label">Moved to Cart</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <div class="stat-number">5</div>
+                <div class="stat-label">Categories</div>
+            </div>
+        </div>
+
+        <!-- Wishlist Items -->
+        <div class="wishlist-grid">
+            {% for item in wishlist.items.all %}
+            <div class="wishlist-item" data-item-id="{{ item.id }}">
+                <!-- Product Image -->
+                <div class="wishlist-image">
+                    <img src="https://via.placeholder.com/300x300/3B82F6/FFFFFF?text=Product+Image" 
+                         alt="{{ item.product.name }}">
+                    
+                    <!-- Quick Actions -->
+                    <div class="wishlist-actions">
+                        <button class="wishlist-btn btn-remove" title="Remove from wishlist">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button class="wishlist-btn btn-cart" title="Add to cart">
+                            <i class="fas fa-shopping-cart"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="wishlist-info">
+                    <div class="wishlist-category">
+                        {{ item.product.category.name }}
+                    </div>
+                    
+                    <h5 class="wishlist-name">
+                        <a href="{{ item.product.get_absolute_url }}" class="text-decoration-none text-dark">
+                            {{ item.product.name }}
+                        </a>
+                    </h5>
+                    
+                    <div class="wishlist-price">
+                        ${{ item.product.price }}
+                        {% if item.product.compare_price %}
+                        <small class="text-muted text-decoration-line-through ms-1">
+                            ${{ item.product.compare_price }}
+                        </small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="wishlist-rating">
+                        <div class="rating-stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= item.product.rating %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="rating-count">({{ item.product.review_count }})</span>
+                    </div>
+                    
+                    <div class="wishlist-stock">
+                        {% if item.product.stock > 10 %}
+                        <span class="stock-badge stock-in">
+                            <i class="fas fa-check me-1"></i>In Stock
+                        </span>
+                        {% elif item.product.stock > 0 %}
+                        <span class="stock-badge stock-low">
+                            <i class="fas fa-exclamation me-1"></i>Low Stock
+                        </span>
+                        {% else %}
+                        <span class="stock-badge stock-out">
+                            <i class="fas fa-times me-1"></i>Out of Stock
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <button class="add-to-cart-btn" 
+                            {% if item.product.stock == 0 %}disabled{% endif %}>
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        {% if item.product.stock > 0 %}
+                            Add to Cart
+                        {% else %}
+                            Out of Stock
+                        {% endif %}
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Empty Wishlist -->
+            <div class="empty-wishlist">
+                <div class="empty-wishlist-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="mb-3">Your wishlist is empty</h3>
+                <p class="text-muted mb-4">
+                    Save items you love for easy access later.
+                </p>
+                <a href="{% url 'products:product_list' %}" class="add-to-cart-btn" style="width: auto;">
+                    <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay">
+    <div class="loading-spinner"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const wishlistItems = document.querySelectorAll('.wishlist-item');
+        const loadingOverlay = document.querySelector('.loading-overlay');
+        
+        wishlistItems.forEach(item => {
+            const removeBtn = item.querySelector('.btn-remove');
+            const cartBtn = item.querySelector('.btn-cart');
+            const addToCartBtn = item.querySelector('.add-to-cart-btn');
+            const itemId = item.dataset.itemId;
+            
+            // Remove from wishlist
+            removeBtn.addEventListener('click', function() {
+                if (confirm('Remove this item from your wishlist?')) {
+                    removeFromWishlist(itemId);
+                }
+            });
+            
+            // Quick add to cart
+            cartBtn.addEventListener('click', function() {
+                moveToCart(itemId);
+            });
+            
+            // Add to cart
+            addToCartBtn.addEventListener('click', function() {
+                moveToCart(itemId);
+            });
+        });
+        
+        function removeFromWishlist(itemId) {
+            showLoading();
+            
+            // Simulate API call
+            setTimeout(() => {
+                hideLoading();
+                showNotification('Item removed from wishlist', 'warning');
+                
+                // Remove item from DOM
+                const item = document.querySelector(`[data-item-id="${itemId}"]`);
+                if (item) {
+                    item.style.animation = 'fadeOut 0.3s var(--ease-out)';
+                    setTimeout(() => {
+                        item.remove();
+                        
+                        // Update wishlist count
+                        updateWishlistCount(-1);
+                        
+                        // Show empty state if no items left
+                        if (document.querySelectorAll('.wishlist-item').length === 0) {
+                            showEmptyState();
+                        }
+                    }, 300);
+                }
+            }, 1000);
+        }
+        
+        function moveToCart(itemId) {
+            showLoading();
+            
+            // Simulate API call
+            setTimeout(() => {
+                hideLoading();
+                showNotification('Item moved to cart!', 'success');
+                playAddToCartAnimation();
+                
+                // Remove from wishlist and update UI
+                removeFromWishlist(itemId);
+            }, 1000);
+        }
+        
+        function updateWishlistCount(change) {
+            const countElement = document.querySelector('.wishlist-items-count');
+            if (countElement) {
+                let currentCount = parseInt(countElement.textContent);
+                currentCount += change;
+                countElement.textContent = currentCount;
+                
+                if (currentCount === 0) {
+                    countElement.style.display = 'none';
+                } else {
+                    countElement.style.display = 'flex';
+                }
+            }
+        }
+        
+        function showEmptyState() {
+            const wishlistGrid = document.querySelector('.wishlist-grid');
+            const emptyHTML = `
+                <div class="empty-wishlist">
+                    <div class="empty-wishlist-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="mb-3">Your wishlist is empty</h3>
+                    <p class="text-muted mb-4">
+                        Save items you love for easy access later.
+                    </p>
+                    <a href="{% url 'products:product_list' %}" class="add-to-cart-btn" style="width: auto;">
+                        <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                    </a>
+                </div>
+            `;
+            wishlistGrid.innerHTML = emptyHTML;
+        }
+        
+        function showLoading() {
+            loadingOverlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function hideLoading() {
+            loadingOverlay.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        
+        function playAddToCartAnimation() {
+            const animation = document.createElement('div');
+            animation.className = 'cart-animation';
+            animation.innerHTML = '🛒';
+            animation.style.cssText = `
+                position: fixed;
+                z-index: 10000;
+                pointer-events: none;
+                font-size: 24px;
+                animation: flyToCart 1s var(--ease-out) forwards;
+            `;
+            
+            document.body.appendChild(animation);
+            
+            setTimeout(() => {
+                animation.remove();
+            }, 1000);
+        }
+        
+        // Add animation to wishlist items
+        wishlistItems.forEach((item, index) => {
+            item.style.animationDelay = `${index * 0.1}s`;
+            item.classList.add('animate__animated', 'animate__fadeInUp');
+        });
+    });
+</script>
+{% endblock %}

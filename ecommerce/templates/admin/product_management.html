@@ -1,0 +1,117 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+<div class="admin-products">
+    <div class="page-header">
+        <h2>Product Management</h2>
+        <div class="actions">
+            <button class="btn-add" onclick="addProduct()">+ Add Product</button>
+            <input type="text" placeholder="Search products..." id="searchProducts">
+        </div>
+    </div>
+
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <img src="{{ product.images.first.image.url|default:'/static/default-product.jpg' }}" 
+                 alt="{{ product.name }}">
+            <div class="product-info">
+                <h4>{{ product.name }}</h4>
+                <p class="price">${{ product.price }}</p>
+                <p class="stock">Stock: {{ product.stock }}</p>
+                <div class="product-actions">
+                    <button class="btn-edit" onclick="editProduct({{ product.id }})">Edit</button>
+                    <button class="btn-delete" onclick="deleteProduct({{ product.id }})">Delete</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.product-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.product-info {
+    padding: 15px;
+}
+
+.product-info h4 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+}
+
+.price { color: #10b981; font-weight: bold; }
+.stock { color: #6b7280; font-size: 0.9rem; }
+
+.product-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-edit, .btn-delete {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-edit { background: #3b82f6; color: white; }
+.btn-delete { background: #ef4444; color: white; }
+
+.btn-add {
+    background: #10b981;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+</style>
+
+<script>
+function addProduct() {
+    window.location.href = '/admin/products/product/add/';
+}
+
+function editProduct(productId) {
+    window.location.href = `/admin/products/product/${productId}/change/`;
+}
+
+function deleteProduct(productId) {
+    if (confirm('Are you sure you want to delete this product?')) {
+        // Delete product logic
+        console.log('Delete product:', productId);
+    }
+}
+
+// Search functionality
+document.getElementById('searchProducts').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const products = document.querySelectorAll('.product-card');
+    
+    products.forEach(product => {
+        const name = product.querySelector('h4').textContent.toLowerCase();
+        product.style.display = name.includes(searchTerm) ? 'block' : 'none';
+    });
+});
+</script>
+{% endblock %}
